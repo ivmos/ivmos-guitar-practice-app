@@ -243,6 +243,10 @@ async def upload_audio(file: UploadFile = File(...)):
         else:
             stems = separate_audio_simple(str(upload_path), str(process_dir))
 
+        # Clean up the uploaded file after successful processing
+        if upload_path.exists():
+            upload_path.unlink()
+
         return {
             "id": file_id,
             "filename": file.filename,

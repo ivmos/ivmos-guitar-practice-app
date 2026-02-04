@@ -236,12 +236,31 @@ function AudioPlayer({ audioData, onReset }) {
   }, [isPlaying, startMetronome, stopMetronome])
 
   // Restart metronome when BPM or offset changes during playback
+  // Note: stopMetronome and startMetronome use refs internally for current values,
+  // so we intentionally only trigger on bpm/beatOffset changes
   useEffect(() => {
     if (isPlaying) {
       stopMetronome()
       startMetronome(guitarAudioRef.current?.currentTime || 0)
     }
+    // eslint-disable-next-line react-hooks/exhaustive-deps
   }, [bpm, beatOffset])
+
+  // Keyboard shortcuts
+  useEffect(() => {
+    const handleKeyDown = (e) => {
+      // Ignore if user is typing in an input
+      if (e.target.tagName === 'INPUT' || e.target.tagName === 'TEXTAREA') return
+
+      if (e.code === 'Space') {
+        e.preventDefault()
+        togglePlayPause()
+      }
+    }
+
+    window.addEventListener('keydown', handleKeyDown)
+    return () => window.removeEventListener('keydown', handleKeyDown)
+  }, [togglePlayPause])
 
   const formatTime = (seconds) => {
     const mins = Math.floor(seconds / 60)
@@ -404,7 +423,7 @@ function AudioPlayer({ audioData, onReset }) {
             </label>
             <div className="flex items-center gap-2">
               <button
-                onClick={() => setBeatOffset(beatOffset - 10)}
+                onClick={() => setBeatOffset(Math.max(-500, beatOffset - 10))}
                 className="w-10 h-10 bg-gray-700 hover:bg-gray-600 rounded-lg text-white font-bold"
               >
                 -
@@ -418,7 +437,7 @@ function AudioPlayer({ audioData, onReset }) {
                 className="flex-1 h-2 bg-gray-700 rounded-lg appearance-none cursor-pointer accent-yellow-500"
               />
               <button
-                onClick={() => setBeatOffset(beatOffset + 10)}
+                onClick={() => setBeatOffset(Math.min(500, beatOffset + 10))}
                 className="w-10 h-10 bg-gray-700 hover:bg-gray-600 rounded-lg text-white font-bold"
               >
                 +
@@ -432,13 +451,13 @@ function AudioPlayer({ audioData, onReset }) {
                 Reset
               </button>
               <button
-                onClick={() => setBeatOffset(beatOffset - 50)}
+                onClick={() => setBeatOffset(Math.max(-500, beatOffset - 50))}
                 className="px-3 py-1 bg-gray-700 hover:bg-gray-600 rounded text-sm text-gray-300"
               >
                 -50ms
               </button>
               <button
-                onClick={() => setBeatOffset(beatOffset + 50)}
+                onClick={() => setBeatOffset(Math.min(500, beatOffset + 50))}
                 className="px-3 py-1 bg-gray-700 hover:bg-gray-600 rounded text-sm text-gray-300"
               >
                 +50ms

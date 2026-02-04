@@ -85,4 +85,36 @@ Note: Demucs requires additional dependencies and processing time.
 - `GET /api/files/{file_id}` - Get information about a processed file
 - `DELETE /api/files/{file_id}` - Delete a processed file
 - `GET /api/health` - Health check
-# ivmos-guitar-practice-app
+
+## Project Structure
+
+```
+├── backend/
+│   ├── main.py           # FastAPI server with audio processing
+│   └── requirements.txt  # Python dependencies
+├── frontend/
+│   ├── src/
+│   │   ├── App.jsx              # Main application component
+│   │   └── components/
+│   │       ├── FileUpload.jsx   # Drag-and-drop file upload
+│   │       └── AudioPlayer.jsx  # Audio playback and mixer
+│   ├── package.json
+│   └── vite.config.js
+└── README.md
+```
+
+## How It Works
+
+1. **Audio Upload**: Files are uploaded to the FastAPI backend
+2. **BPM Detection**: Uses librosa's beat tracking algorithm to detect tempo
+3. **Stem Separation**: Applies frequency-based filtering (80Hz-5kHz for guitar) using STFT
+4. **Metronome Generation**: Creates a click track synchronized to the detected BPM
+5. **Web Audio Playback**: Frontend uses Web Audio API for precise metronome timing
+
+## Contributing
+
+Contributions are welcome! Please feel free to submit issues and pull requests.
+
+## License
+
+MIT
